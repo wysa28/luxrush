@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accès protégé</title>
+<meta name="description" content="LuxRush, le jeu de cartes de devinettes en équipes pour découvrir le Luxembourg : villages, monuments, food & drinks et histoire.">
+<meta name="theme-color" content="#d32f2f">
+<link rel="icon" href="assets/icons/etoile.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="data/cards.js" defer></script>
+<script src="js/effects.js" defer></script>
+<script src="js/team.js" defer></script>
+<script src="js/luxdex.js" defer></script>
+<script src="js/defi.js" defer></script>
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+
+<!-- Écran d'entrée : mot de passe demandé à chaque chargement (sans le nom du jeu) -->
+<div id="boot" class="boot" role="dialog" aria-modal="true" aria-labelledby="boot-title">
+  <form class="boot-screen" id="boot-form" novalidate>
+    <p class="boot-title" id="boot-title">▶ ACCÈS PROTÉGÉ</p>
+    <p class="boot-hint" id="boot-hint">Indice : comment s'appelle le jeu qu'on vous présente ?</p>
+    <label class="boot-label" for="boot-pass">Mot de passe</label>
+    <input class="boot-input" id="boot-pass" type="password" aria-describedby="boot-hint" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p class="boot-error" id="boot-error" role="alert" hidden>Mot de passe incorrect. Réessaie !</p>
+    <button type="submit" class="btn btn-red">START</button>
+  </form>
+</div>
+
+<!-- Avis des étudiants, affiché après le mot de passe -->
+<dialog class="avis" id="avis" aria-labelledby="avis-q">
+  <p class="avis-q" id="avis-q">Ton avis sur notre présentation ?</p>
+  <div class="avis-btns">
+    <button type="button" class="avis-btn" data-vote="like" aria-label="J'aime"><img src="assets/icons/coeur.svg" alt="" width="48" height="48"></button>
+    <button type="button" class="avis-btn" data-vote="dislike" aria-label="Je n'aime pas"><img src="assets/icons/pouce-bas.svg" alt="" width="48" height="48"></button>
+  </div>
+  <p class="avis-merci" id="avis-merci" role="status" hidden>Merci pour ton avis !</p>
+  <button type="button" class="btn btn-small" id="avis-later">Plus tard</button>
+</dialog>
+<button type="button" class="avis-fab" id="avis-fab" aria-label="Donner mon avis sur la présentation" title="Ton avis" hidden><img src="assets/icons/bulle.svg" alt="" width="40" height="40"></button>
+
+<!-- Transition de page (flash + bandes) -->
+<div id="wipe" class="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<header class="topbar" inert>
+  <a class="brand" href="#accueil" aria-label="LuxRush, accueil"><img src="assets/img/logo-luxrush.webp" alt="" width="800" height="290"></a>
+  <button type="button" class="burger" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  <nav id="menu" class="menu" aria-label="Navigation principale">
+    <a href="#accueil">Accueil</a>
+    <a href="#luxdex">LuxDex</a>
+    <a href="#regles">Comment jouer</a>
+    <a href="#defi">Défi rapide</a>
+    <a href="#apropos">À propos</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1" inert>
+
+<!-- ========== ACCUEIL ========== -->
+<section id="accueil" class="page" aria-labelledby="t-accueil">
+  <div class="clouds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="hero wrap">
+    <div class="hero-text">
+      <h1 id="t-accueil"><img class="hero-logo" src="assets/img/logo-luxrush.webp" alt="LuxRush" width="800" height="290"></h1>
+      <p class="subtitle">Le jeu de cartes pour découvrir le Luxembourg</p>
+      <div class="hero-actions">
+        <a class="btn btn-red" href="#luxdex">Ouvrir le LuxDex</a>
+        <a class="btn" href="#regles">Comment jouer</a>
+      </div>
+    </div>
+    <div class="hero-card" aria-hidden="true">
+      <div class="flip" id="hero-flip">
+        <div class="flip-inner">
+          <img class="flip-back" src="assets/cards/web/Dos-de-carte.webp" alt="" width="600" height="960">
+          <img class="flip-front" alt="" width="600" height="960">
+        </div>
+        <span class="holo"></span>
+      </div>
+    </div>
+  </div>
+
+  <ul class="stats wrap" aria-label="LuxRush en chiffres">
+    <li><b data-count="cards">0</b><span>cartes</span></li>
+    <li><b data-count="cats">0</b><span>catégories</span></li>
+    <li><b data-count="levels">0</b><span>niveaux</span></li>
+    <li><b data-count="jokers">0</b><span>jokers</span></li>
+  </ul>
+
+  <div class="wrap">
+    <h2 class="h2">Les catégories</h2>
+    <ul class="cats" id="home-cats"></ul>
+
+    <h2 class="h2">Notre partenaire</h2>
+    <div class="partner screen">
+      <img class="partner-tree" src="assets/icons/arbre.svg" alt="" width="72" height="72">
+      <div class="partner-text">
+        <p class="partner-title">1 boîte vendue = 1 arbre planté</p>
+        <p>Pour chaque boîte LuxRush vendue, nous plantons un arbre quelque part dans le monde avec <span class="nowrap">Tree-Nation</span>.</p>
+      </div>
+      <a class="partner-card" href="https://tree-nation.com/" rel="noopener" target="_blank">
+        <span class="partner-tag">Partenaire</span>
+        <img src="assets/img/tree-nation.png" alt="Tree-Nation (s'ouvre dans un nouvel onglet)" width="300" height="155" loading="lazy">
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ========== LUXDEX ========== -->
+<section id="luxdex" class="page" aria-labelledby="t-luxdex" hidden>
+  <div class="wrap">
+    <div class="device-head">
+      <span class="lens" aria-hidden="true"></span>
+      <span class="leds" aria-hidden="true"><i></i><i></i><i></i></span>
+      <h1 id="t-luxdex" class="h1">LuxDex</h1>
+    </div>
+
+    <div class="screen controls">
+      <label class="search"><span class="sr">Rechercher une carte</span>
+        <input type="search" id="dex-q" placeholder="Rechercher un nom…" autocomplete="off">
+      </label>
+      <div class="chips" role="group" aria-label="Catégorie" id="dex-cats"></div>
+      <div class="chips" role="group" aria-label="Niveau" id="dex-levels"></div>
+      <label class="sort">Trier par
+        <select id="dex-sort">
+          <option value="num">Numéro</option>
+          <option value="name">Nom</option>
+          <option value="points">Points</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="progress">
+      <p>Découvertes : <b id="dex-found">0</b> / <b id="dex-total">0</b></p>
+      <div class="bar" role="progressbar" aria-label="Cartes découvertes" aria-valuemin="0" id="dex-bar"><i></i></div>
+    </div>
+
+    <p class="empty" id="dex-empty" hidden>Aucune carte ne correspond. Essaie un autre filtre !</p>
+    <ul class="grid" id="dex-grid"></ul>
+  </div>
+
+  <dialog class="sheet" id="sheet" aria-labelledby="sheet-name">
+    <canvas class="sheet-fx" aria-hidden="true"></canvas>
+    <div class="sheet-body">
+      <button type="button" class="sheet-close" aria-label="Fermer la fiche">✕</button>
+      <div class="sheet-card"><img id="sheet-img" alt="" width="600" height="960"></div>
+      <div class="sheet-info">
+        <dl class="statbox">
+          <div><dt>N°</dt><dd id="sheet-num"></dd></div>
+          <div class="full"><dt>Nom</dt><dd id="sheet-name"></dd></div>
+          <div><dt>Catégorie</dt><dd id="sheet-cat"></dd></div>
+          <div><dt>Niveau</dt><dd id="sheet-level"></dd></div>
+          <div class="full" id="sheet-loc-row"><dt>Lieu</dt><dd id="sheet-loc"></dd></div>
+        </dl>
+        <div class="rpg" id="sheet-desc-box"><p id="sheet-desc"></p><ul id="sheet-facts"></ul></div>
+        <div class="rpg rpg-q" id="sheet-q-box"><p class="rpg-label">Question</p><p id="sheet-q" class="type"></p></div>
+        <div class="answer" id="sheet-answer" hidden><p class="rpg-label">Réponse</p><p id="sheet-a"></p></div>
+        <div class="sheet-actions">
+          <button type="button" class="btn btn-red" id="sheet-reveal">Révéler la réponse</button>
+          <button type="button" class="btn" id="sheet-found" aria-pressed="false">Marquer comme découverte</button>
+        </div>
+        <div class="sheet-nav">
+          <button type="button" class="btn btn-small" id="sheet-prev" aria-label="Carte précédente">◀ Préc.</button>
+          <span id="sheet-pos"></span>
+          <button type="button" class="btn btn-small" id="sheet-next" aria-label="Carte suivante">Suiv. ▶</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<!-- ========== COMMENT JOUER ========== -->
+<section id="regles" class="page" aria-labelledby="t-regles" hidden>
+  <div class="wrap">
+    <h1 id="t-regles" class="h1">Comment jouer</h1>
+
+    <div class="rpg">
+      <p>LuxRush se joue en équipes. Chaque carte cache une question sur le Luxembourg : un village, un monument, un plat ou un moment d'histoire. Plus la carte est difficile, plus elle rapporte de points !</p>
+      <!-- À compléter : nombre de joueurs et nombre d'équipes (ex. 4 à 12 joueurs, 2 équipes ou plus) -->
+      <p><b>Joueurs :</b> à partir de 2 équipes. <em>(Nombre exact de joueurs à préciser.)</em></p>
+    </div>
+
+    <ol class="steps">
+      <li class="step reveal"><img src="assets/icons/equipe.svg" alt="" width="48" height="48"><h2>Formez les équipes</h2><p>Répartissez-vous en équipes équilibrées et choisissez qui commence.</p></li>
+      <li class="step reveal"><img src="assets/cards/web/Dos-de-carte.webp" alt="" width="48" height="77" class="step-card" loading="lazy"><h2>Tirez une carte</h2><p>Une équipe tire une carte du paquet sans la montrer.</p></li>
+      <li class="step reveal"><img src="assets/icons/bulle.svg" alt="" width="48" height="48"><h2>Lisez la question</h2><p>Lisez la question à voix haute à l'autre équipe.</p></li>
+      <li class="step reveal"><img src="assets/icons/etoile.svg" alt="" width="48" height="48"><h2>Tapez, devinez, marquez</h2><p>Avant de dire votre réponse à voix haute, tapez sur la table ou par terre ! Bonne réponse ? L'équipe gagne les points indiqués par la couleur du cadre.</p></li>
+      <li class="step reveal"><img src="assets/cards/web/Joker-1.webp" alt="" width="48" height="77" class="step-card" loading="lazy"><h2>Jouez un joker</h2><p>Gardez vos jokers pour le moment où ils feront basculer la partie.</p></li>
+    </ol>
+
+    <h2 class="h2">Le barème</h2>
+    <ul class="scale" id="rules-scale"></ul>
+
+    <h2 class="h2">Les jokers</h2>
+    <ul class="jokers" id="rules-jokers"></ul>
+
+    <h2 class="h2">Fin de partie</h2>
+    <div class="rpg">
+      <!-- À compléter : condition de fin de partie (nombre de tours, score à atteindre, paquet vide…) et règle en cas d'égalité -->
+      <p>La partie se termine quand le paquet est vide. L'équipe qui a le plus de points gagne. <em>(Règle exacte à préciser.)</em></p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== DÉFI RAPIDE ========== -->
+<section id="defi" class="page" aria-labelledby="t-defi" hidden>
+  <div class="wrap wrap-narrow">
+    <h1 id="t-defi" class="h1">Défi rapide</h1>
+
+    <div id="defi-intro" class="screen defi-panel">
+      <p>10 cartes tirées au hasard. Lis la question, réfléchis, révèle la réponse… et sois honnête !</p>
+      <p>Meilleur score : <b id="defi-best">0</b></p>
+      <button type="button" class="btn btn-red" id="defi-start">Commencer</button>
+    </div>
+
+    <div id="defi-play" hidden>
+      <div class="hud">
+        <span class="hud-round" id="defi-round">Carte 1/10</span>
+        <div class="hp"><span>PTS</span><div class="bar" role="progressbar" aria-label="Score" aria-valuemin="0" id="defi-bar"><i></i></div><b id="defi-score">0</b></div>
+        <span class="hud-streak" id="defi-streak" aria-label="Série de bonnes réponses">🔥 0</span>
+      </div>
+      <div class="defi-stage">
+        <div class="flip" id="defi-flip">
+          <div class="flip-inner">
+            <img class="flip-back" src="assets/cards/web/Dos-de-carte.webp" alt="Carte face cachée" width="600" height="960">
+            <img class="flip-front" alt="" width="600" height="960">
+          </div>
+        </div>
+        <div class="defi-side">
+          <p class="badge" id="defi-level"></p>
+          <div class="rpg rpg-q"><p class="rpg-label">Question</p><p id="defi-q" class="type" aria-live="polite"></p></div>
+          <div class="answer" id="defi-answer" hidden><p class="rpg-label">Réponse</p><p id="defi-a"></p></div>
+          <div class="defi-actions">
+            <button type="button" class="btn btn-red" id="defi-reveal">Révéler</button>
+            <button type="button" class="btn btn-green" id="defi-ok" hidden>J'avais juste</button>
+            <button type="button" class="btn" id="defi-ko" hidden>Raté</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="defi-end" class="screen defi-panel" hidden>
+      <p class="end-title">Défi terminé !</p>
+      <p>Score : <b id="defi-final">0</b> / <span id="defi-max">0</span></p>
+      <p>Rang : <b id="defi-rank"></b></p>
+      <p id="defi-record"></p>
+      <button type="button" class="btn btn-red" id="defi-again">Rejouer</button>
+    </div>
+
+    <div id="defi-soon" class="screen defi-panel" hidden>
+      <p>Le défi arrive bientôt ! Les questions sont en cours d'écriture.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== À PROPOS ========== -->
+<section id="apropos" class="page" aria-labelledby="t-apropos" hidden>
+  <div class="wrap">
+    <h1 id="t-apropos" class="h1">À propos de nous</h1>
+
+    <h2 class="h2">Notre histoire</h2>
+    <!-- À personnaliser -->
+    <div class="rpg">
+      <p>LuxRush est né d'une idée simple : et si on apprenait à connaître le Luxembourg en jouant, plutôt qu'en lisant un guide ? Villages, monuments, spécialités et grandes dates du pays sont réunis dans un jeu de cartes rapide à prendre en main, à partager entre amis, en famille ou en classe.</p>
+      <p>Nous avons choisi chaque carte pour qu'elle raconte quelque chose : une anecdote, un mot en luxembourgeois, un lieu à visiter. Le but n'est pas de tout savoir, mais de repartir de chaque partie avec une envie : aller voir sur place.</p>
+    </div>
+
+    <h2 class="h2">L'équipe</h2>
+    <ul class="team" id="team-list"></ul>
+
+    <h2 class="h2">Nos valeurs</h2>
+    <ul class="values">
+      <li><img src="assets/icons/loupe.svg" alt="" width="48" height="48"><b>Découverte</b><span>Apprendre en s'amusant, une carte à la fois.</span></li>
+      <li><img src="assets/icons/equipe.svg" alt="" width="48" height="48"><b>Esprit d'équipe</b><span>On gagne ensemble, on rit ensemble.</span></li>
+      <li><img src="assets/icons/coeur.svg" alt="" width="48" height="48"><b>Fierté locale</b><span>Mettre en avant le Grand-Duché et ses trésors.</span></li>
+    </ul>
+
+    <h2 class="h2">Contact</h2>
+    <!-- À personnaliser : adresse e-mail et liens réseaux sociaux -->
+    <div class="rpg contact">
+      <p>Une question, une idée de carte ? Écris-nous !</p>
+      <p><a class="btn btn-red" href="mailto:contact@exemple.lu">contact@exemple.lu</a></p>
+      <p class="socials"><a href="https://www.instagram.com/" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/" rel="noopener">TikTok</a> · <a href="https://www.facebook.com/" rel="noopener">Facebook</a></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer" inert>
+  <div class="lux-stripes" aria-hidden="true"></div>
+  <div class="wrap">
+    <nav aria-label="Liens du pied de page" class="foot-links">
+      <a href="#accueil">Accueil</a><a href="#luxdex">LuxDex</a><a href="#regles">Comment jouer</a><a href="#defi">Défi rapide</a><a href="#apropos">À propos</a>
+    </nav>
+    <p>LuxRush © 2026 – Fait avec ❤️ au Luxembourg</p>
+    <p class="small">Projet scolaire, non affilié à Nintendo, Game Freak ou The Pokémon Company.</p>
+  </div>
+</footer>
+</body>
+</html>

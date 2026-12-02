@@ -1,0 +1,14 @@
+{
+  "name": "luxrush-site",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {},
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
+}
