@@ -43,8 +43,9 @@ npm install && npx playwright install chromium && node scripts/render-cards.mjs
 
 - Le site demande un mot de passe à chaque chargement (`luxrush`, majuscules ou minuscules). Pour le changer : constante `PASSWORD` dans `js/app.js`, en minuscules.
   C'est une protection simple pour une présentation : le mot de passe reste lisible dans le code du site.
-- Après le mot de passe, une boîte demande l'avis (cœur ou dislike). Les totaux sont gardés **sur l'appareil utilisé** :
-  dans la console du navigateur, `localStorage.getItem('luxrush.avis')` affiche par ex. `{"like":12,"dislike":2}`.
+- Après le mot de passe, une boîte demande l'avis (cœur ou dislike). Chaque vote est envoyé au formulaire Google « Avis » :
+  les résultats de tous les appareils sont dans Google Forms, onglet **Réponses**. Lien et identifiant de la question : `FORM_URL` et `entry.…` dans `js/app.js`.
+  Un compteur de secours reste aussi sur chaque appareil : `localStorage.getItem('luxrush.avis')` dans la console.
 
 ## Modifier l'équipe et les textes
 

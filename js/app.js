@@ -89,6 +89,13 @@ window.LR = window.LR || {};
 
   // ---------- Avis des étudiants (cœur / dislike), totaux gardés sur cet appareil ----------
   // La boîte se referme en bulle vers le bouton en bas à droite, qui la rouvre quand on veut.
+  // Chaque vote part aussi dans le formulaire Google « Avis » (résultats : Google Forms > Réponses).
+  const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScJOtpALYL3gZz4yXIAJEHjZjDx296meJcThup15lYbGOenoA/formResponse';
+  const sendVote = (vote) => fetch(FORM_URL, {
+    method: 'POST', mode: 'no-cors', // Google ne renvoie pas de réponse lisible : on envoie sans attendre
+    body: new URLSearchParams({ 'entry.506996965': vote === 'like' ? 'Like' : 'Dislike' }),
+  }).catch(() => { /* hors ligne ou bloqué : le vote reste compté sur l'appareil */ });
+
   function avis() {
     const d = $('#avis'), fab = $('#avis-fab'), merci = $('#avis-merci');
     const votes = d.querySelectorAll('[data-vote]');
@@ -133,6 +140,7 @@ window.LR = window.LR || {};
       const t = LR.store.get('luxrush.avis', { like: 0, dislike: 0 });
       t[b.dataset.vote] = (t[b.dataset.vote] || 0) + 1;
       LR.store.set('luxrush.avis', t);
+      sendVote(b.dataset.vote);
       b.classList.add('chosen');
       votes.forEach((x) => (x.disabled = true));
       merci.hidden = false;
