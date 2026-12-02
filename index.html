@@ -16,6 +16,7 @@
 <script src="js/team.js" defer></script>
 <script src="js/luxdex.js" defer></script>
 <script src="js/defi.js" defer></script>
+<script src="js/resultats.js" defer></script>
 <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -287,6 +288,29 @@
       <p><a class="btn btn-red" href="mailto:contact@exemple.lu">contact@exemple.lu</a></p>
       <p class="socials"><a href="https://www.instagram.com/" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/" rel="noopener">TikTok</a> · <a href="https://www.facebook.com/" rel="noopener">Facebook</a></p>
     </div>
+  </div>
+</section>
+<!-- ========== RÉSULTATS DU SONDAGE (page cachée : #resultats) ========== -->
+<section id="resultats" class="page" aria-labelledby="t-resultats" hidden>
+  <div class="wrap wrap-narrow">
+    <h1 id="t-resultats" class="h1">Résultats du sondage</h1>
+    <div class="battle screen">
+      <div class="hpbox foe-box">
+        <p class="hp-name">DISLIKE</p>
+        <div class="hp-line"><span>PV</span><div class="bar" id="res-bar-dislike"><i></i></div></div>
+        <p class="hp-num"><b id="res-dislike">0</b> votes · <span id="res-pct-dislike">0 %</span></p>
+      </div>
+      <div class="sprite foe-sprite"><img src="assets/icons/pouce-bas.svg" alt="Dislike" width="12" height="12"></div>
+      <div class="sprite me-sprite"><img src="assets/icons/coeur.svg" alt="Like" width="12" height="12"></div>
+      <div class="hpbox me-box">
+        <p class="hp-name">LIKE</p>
+        <div class="hp-line"><span>PV</span><div class="bar" id="res-bar-like"><i></i></div></div>
+        <p class="hp-num"><b id="res-like">0</b> votes · <span id="res-pct-like">0 %</span></p>
+      </div>
+    </div>
+    <div class="rpg"><p id="res-text" class="type" aria-live="polite"></p></div>
+    <p class="res-meta"><span><b id="res-total">0</b> votes au total · mis à jour à <span id="res-time">–</span></span>
+      <button type="button" class="btn btn-small" id="res-refresh">Actualiser</button></p>
   </div>
 </section>
 </main>

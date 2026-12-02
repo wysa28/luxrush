@@ -2,8 +2,8 @@
 window.LR = window.LR || {};
 (() => {
   const $ = (s) => document.querySelector(s);
-  const PAGES = ['accueil', 'luxdex', 'regles', 'defi', 'apropos'];
-  const TITLES = { accueil: 'Accueil', luxdex: 'LuxDex', regles: 'Comment jouer', defi: 'Défi rapide', apropos: 'À propos' };
+  const PAGES = ['accueil', 'luxdex', 'regles', 'defi', 'apropos', 'resultats'];
+  const TITLES = { accueil: 'Accueil', luxdex: 'LuxDex', regles: 'Comment jouer', defi: 'Défi rapide', apropos: 'À propos', resultats: 'Résultats' };
 
   LR.LEVELS = { facile: 'Facile +1', moyen: 'Moyen +2', difficile: 'Difficile +3', joker: 'Joker' };
   LR.CATS = { Villages: 'maison', Monuments: 'chateau', 'Food & Drinks': 'fourchette', History: 'parchemin' };
@@ -31,6 +31,7 @@ window.LR = window.LR || {};
     const page = p || 'accueil';
     const show = () => {
       PAGES.forEach((id) => ($('#' + id).hidden = id !== page));
+      document.body.dataset.page = page;
       document.querySelectorAll('.menu a, .foot-links a').forEach((a) =>
         a.getAttribute('href') === '#' + page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
       setTitle();
@@ -42,6 +43,7 @@ window.LR = window.LR || {};
       if (first) show(); else LR.fx.transition(() => { show(); $('#main').focus({ preventScroll: true }); });
     }
     LR.luxdex.route(page === 'luxdex' ? new URLSearchParams(q) : null);
+    LR.resultats.route(page === 'resultats');
   }
 
   function burger() {
@@ -149,7 +151,8 @@ window.LR = window.LR || {};
     d.addEventListener('cancel', (e) => { e.preventDefault(); toBubble(); }); // touche Échap
     $('#avis-later').onclick = toBubble;
     fab.onclick = open;
-    open();
+    if (current === 'resultats') fab.hidden = false; // pas de sondage par-dessus les résultats
+    else open();
   }
 
   // ---------- Accueil ----------
@@ -216,6 +219,7 @@ window.LR = window.LR || {};
     LR.team.render();
     LR.luxdex.init(LR.cards);
     LR.defi.init(LR.cards);
+    LR.resultats.init();
     burger();
     addEventListener('hashchange', route);
     route();

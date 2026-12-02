@@ -45,6 +45,7 @@ npm install && npx playwright install chromium && node scripts/render-cards.mjs
   C'est une protection simple pour une présentation : le mot de passe reste lisible dans le code du site.
 - Après le mot de passe, une boîte demande l'avis (cœur ou dislike). Chaque vote est envoyé au formulaire Google « Avis » :
   les résultats de tous les appareils sont dans Google Forms, onglet **Réponses**. Lien et identifiant de la question : `FORM_URL` et `entry.…` dans `js/app.js`.
+  Résultats en direct, style combat : page cachée `#resultats` (ex. https://wysa28.github.io/luxrush/#resultats). Elle lit la feuille Google publiée en CSV (`CSV_URL` dans `js/resultats.js`), avec environ 5 min de retard côté Google.
   Un compteur de secours reste aussi sur chaque appareil : `localStorage.getItem('luxrush.avis')` dans la console.
 
 ## Modifier l'équipe et les textes
